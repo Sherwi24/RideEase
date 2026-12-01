@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard | RideEase{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section customer-dashboard">
+    <div class="container">
+
+        <div class="dashboard-heading mb-4">
+            <div>
+                <span class="section-label">CUSTOMER PORTAL</span>
+                <h2>Welcome, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <p>Where would you like to go today?</p>
+            </div>
+
+            <div class="user-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-start">
+
+            <div class="col-lg-8">
+                <div class="form-card customer-booking-card">
+
+                    <h3>Book Your Ride</h3>
+                    <p class="text-secondary">Enter your journey details below.</p>
+
+                    <form id="ride-booking-form"
+                          method="POST"
+                          action="{% url 'create_booking' %}"
+                          data-estimate-url="{% url 'estimate_fare' %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Pickup Location</label>
+                            <input type="text"
+                                   name="pickup_location"
+                                   class="form-control"
+                                   placeholder="Example: Marina Beach, Chennai"
+                                   maxlength="255"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Destination</label>
+                            <input type="text"
+                                   name="destination"
+                                   class="form-control"
+                                   placeholder="Example: Loyola College, Chennai"
+                                   maxlength="255"
+                                   required>
+                        </div>
+
+                        <label class="form-label">Choose Your Ride</label>
+
+                        <div class="row g-3">
+
+                            <div class="col-4">
+                                <label class="vehicle-option">
+                                    <input type="radio" name="vehicle" value="BIKE" required>
+                                    <i class="bi bi-bicycle"></i>
+                                    <span>Bike</span>
+                                </label>
+                            </div>
+
+                            <div class="col-4">
+                                <label class="vehicle-option">
+                                    <input type="radio" name="vehicle" value="AUTO">
+                                    <i class="bi bi-car-front"></i>
+                                    <span>Auto</span>
+                                </label>
+                            </div>
+
+                            <div class="col-4">
+                                <label class="vehicle-option">
+                                    <input type="radio" name="vehicle" value="CAR">
+                                    <i class="bi bi-car-front-fill"></i>
+                                    <span>Car</span>
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div id="fare-estimate-message"
+                             class="mt-3"
+                             role="status"
+                             aria-live="polite"></div>
+
+                        <div id="fare-estimate-result"
+                             class="customer-side-card mt-3"
+                             style="display: none;">
+
+                            <h4>
+                                <i class="bi bi-receipt"></i>
+                                Your Fare Estimate
+                            </h4>
+
+                            <p>Vehicle: <strong id="estimated-vehicle"></strong></p>
+                            <p>Distance: <strong id="estimated-distance"></strong> km</p>
+
+                            <h3 class="mt-2">
+                                Estimated Fare:
+                                <span id="estimated-fare"></span>
+                            </h3>
+
+                            <small class="text-secondary">
+                                Final fare is calculated again when you confirm your booking.
+                            </small>
+
+                        </div>
+
+                        <button id="estimate-fare-button"
+                                class="btn btn-yellow w-100 mt-4"
+                                type="button">
+                            <i class="bi bi-calculator"></i>
+                            Estimate Fare
+                        </button>
+
+                        <button id="confirm-booking-button"
+                                class="btn btn-yellow w-100 mt-3"
+                                type="submit"
+                                disabled
+                                style="display: none;">
+                            Confirm & Book Ride
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="customer-side-card">
+                    <i class="bi bi-clock-history dashboard-icon"></i>
+                    <h4>My Bookings</h4>
+                    <p>Total bookings: {{ total_bookings }}</p>
+                    <p>Active rides: {{ active_bookings }}</p>
+                    <p>Completed rides: {{ completed_bookings }}</p>
+                </div>
+
+                <div class="customer-side-card">
+                    <i class="bi bi-person-circle dashboard-icon"></i>
+                    <h4>My Profile</h4>
+                    <p><strong>Name:</strong> {{ request.user.get_full_name|default:request.user.username }}</p>
+                    <p><strong>Email:</strong> {{ request.user.email }}</p>
+                    <p><strong>Username:</strong> {{ request.user.username }}</p>
+
+                    {% if profile %}
+                        <p><strong>Phone:</strong> {{ profile.phone }}</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-card mt-4">
+            <h3>Recent Bookings</h3>
+
+            {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Booking</th>
+                                <th>Route</th>
+                                <th>Vehicle</th>
+                                <th>Fare</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+
+                                    <td>
+                                        {{ booking.pickup_location }}
+                                        <i class="bi bi-arrow-right"></i>
+                                        {{ booking.destination }}
+                                    </td>
+
+                                    <td>{{ booking.ride.get_vehicle_type_display }}</td>
+
+                                    <td>₹{{ booking.fare }}</td>
+
+                                    <td>{{ booking.get_status_display }}</td>
+
+                                    <td>
+                                        {% if booking.status == 'PENDING' or booking.status == 'ACCEPTED' %}
+                                            <form method="POST"
+                                                  action="{% url 'cancel_booking' booking.id %}">
+                                                {% csrf_token %}
+
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                        type="submit">
+                                                    Cancel
+                                                </button>
+                                            </form>
+
+                                        {% elif booking.status == 'COMPLETED' %}
+
+                                            {% if booking.payment.payment_status == 'SUCCESS' %}
+                                                <span class="text-success fw-bold">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    Paid
+                                                </span>
+                                            {% else %}
+                                                <a href="{% url 'payment_page' booking.id %}"
+                                                   class="btn btn-sm btn-yellow">
+                                                    <i class="bi bi-credit-card"></i>
+                                                    Pay Now
+                                                </a>
+                                            {% endif %}
+
+                                        {% else %}
+                                            &mdash;
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0">You haven't booked a ride yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-2">Join RideEase</h2>
+                <p class="text-center text-muted">
+                    Create your customer or driver account
+                </p>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Please correct the errors below.
+                            {{ form.errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" required value="{{ form.full_name.value|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" required value="{{ form.username.value|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required value="{{ form.email.value|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" required value="{{ form.phone.value|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Register As</label>
+                        <select name="role" id="role" class="form-select" required>
+                            <option value="CUSTOMER">Customer</option>
+                            <option value="DRIVER">Driver</option>
+                        </select>
+                    </div>
+
+                    <div id="driverFields" style="display:none;">
+
+                        <hr>
+                        <h5>Driving Licence Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Driving Licence Number</label>
+                            <input type="text" name="license_number" id="license_number" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Upload Licence Document</label>
+                            <input type="file" name="license_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+
+                        <hr>
+                        <h5>Vehicle Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Vehicle Type</label>
+                            <select name="vehicle_type" id="vehicle_type" class="form-select">
+                                <option value="">Select Vehicle Type</option>
+                                <option value="BIKE">Bike</option>
+                                <option value="AUTO">Auto</option>
+                                <option value="CAR">Car</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Vehicle Model</label>
+                            <input type="text" name="vehicle_model" id="vehicle_model" class="form-control" placeholder="Example: Honda Activa">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Vehicle Registration Number</label>
+                            <input type="text" name="registration_number" id="registration_number" class="form-control" placeholder="Example: KA01AB1234">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Vehicle Colour</label>
+                            <input type="text" name="color" id="color" class="form-control" placeholder="Example: Black">
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Profile Image (Optional)</label>
+                        <input type="file" name="profile_image" class="form-control" accept="image/*">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100">
+                        Create Account
+                    </button>
+
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    Already registered?
+                    <a href="{% url 'login' %}">Login</a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const roleSelect = document.getElementById('role');
+    const driverFields = document.getElementById('driverFields');
+
+    const driverInputs = [
+        'license_number',
+        'vehicle_type',
+        'vehicle_model',
+        'registration_number',
+        'color'
+    ];
+
+    function toggleDriverFields() {
+        const isDriver = roleSelect.value === 'DRIVER';
+
+        driverFields.style.display = isDriver ? 'block' : 'none';
+
+        driverInputs.forEach(function(id) {
+            document.getElementById(id).required = isDriver;
+        });
+    }
+
+    roleSelect.addEventListener('change', toggleDriverFields);
+    toggleDriverFields();
+</script>
+
+{% endblock %}

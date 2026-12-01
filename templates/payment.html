@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment | RideEase{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="form-card mx-auto" style="max-width: 650px;">
+
+            <div class="text-center mb-4">
+                <i class="bi bi-credit-card display-4"></i>
+                <h2 class="mt-2">Complete Your Payment</h2>
+                <p class="text-secondary">
+                    Your ride is completed. Choose a payment method.
+                </p>
+            </div>
+
+            <div class="customer-side-card mb-4">
+                <h4>Ride Summary</h4>
+
+                <p><strong>Booking:</strong> #{{ booking.id }}</p>
+
+                <p>
+                    <strong>Route:</strong>
+                    {{ booking.pickup_location }}
+                    <i class="bi bi-arrow-right"></i>
+                    {{ booking.destination }}
+                </p>
+
+                <p>
+                    <strong>Vehicle:</strong>
+                    {{ booking.ride.get_vehicle_type_display }}
+                </p>
+
+                <hr>
+
+                <h3 class="text-center">
+                    Amount to Pay: ₹{{ booking.fare }}
+                </h3>
+            </div>
+
+            <form method="POST"
+                  action="{% url 'process_payment' booking.id %}">
+
+                {% csrf_token %}
+
+                <h4 class="mb-3">Select Payment Method</h4>
+
+                <div class="form-check border rounded p-3 mb-3">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="payment_method"
+                           id="upi"
+                           value="UPI"
+                           checked>
+                    <label class="form-check-label w-100" for="upi">
+                        <i class="bi bi-phone"></i>
+                        <strong>UPI</strong>
+                        <span class="text-secondary d-block">
+                            Demo UPI payment
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-check border rounded p-3 mb-3">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="payment_method"
+                           id="card"
+                           value="CARD">
+                    <label class="form-check-label w-100" for="card">
+                        <i class="bi bi-credit-card"></i>
+                        <strong>Credit / Debit Card</strong>
+                        <span class="text-secondary d-block">
+                            Demo card payment
+                        </span>
+                    </label>
+                </div>
+
+                <div class="form-check border rounded p-3 mb-3">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="payment_method"
+                           id="cash"
+                           value="CASH">
+                    <label class="form-check-label w-100" for="cash">
+                        <i class="bi bi-cash"></i>
+                        <strong>Cash</strong>
+                        <span class="text-secondary d-block">
+                            Confirm cash payment to the driver
+                        </span>
+                    </label>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle"></i>
+                    This is a demonstration payment. No real money will be transferred.
+                    Do not enter actual card or bank details.
+                </div>
+
+                <button type="submit" class="btn btn-yellow w-100 mt-3">
+                    Confirm Payment — ₹{{ booking.fare }}
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+                <a href="{% url 'customer_dashboard' %}"
+                   class="btn btn-outline-secondary w-100 mt-2">
+                    Back to Dashboard
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

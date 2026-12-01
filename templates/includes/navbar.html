@@ -1,0 +1,48 @@
+
+{% load static %}
+
+<nav class="navbar bg-dark py-3" style="background:#212529 !important;">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+
+        <a class="navbar-brand fw-bold"
+           href="{% url 'home' %}"
+           style="font-size:28px; color:white !important;">
+            RideEase
+        </a>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+
+            <a href="{% url 'home' %}" style="color:white !important; text-decoration:none;">Home</a>
+
+            <a href="{% url 'about' %}" style="color:white !important; text-decoration:none;">About</a>
+
+            <a href="{% url 'contact' %}" style="color:white !important; text-decoration:none;">Contact</a>
+
+            <a href="{% url 'blog_list' %}" style="color:white !important; text-decoration:none;">Blog</a>
+
+            {% if user.is_authenticated %}
+
+                {% if user.is_superuser or user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" style="color:white !important; text-decoration:none;">Admin Dashboard</a>
+                {% elif user.profile.role == 'DRIVER' %}
+                    <a href="{% url 'driver_dashboard' %}" style="color:white !important; text-decoration:none;">Driver Dashboard</a>
+                {% else %}
+                    <a href="{% url 'customer_dashboard' %}" style="color:white !important; text-decoration:none;">My Dashboard</a>
+                {% endif %}
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning fw-bold">Logout</button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" style="color:white !important; text-decoration:none;">Login</a>
+
+                <a href="{% url 'signup' %}" class="btn btn-warning fw-bold">Sign Up</a>
+
+            {% endif %}
+
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}RideEase | Book Your Ride{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+
+    <div class="container">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-6">
+
+                <span class="hero-tag">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    SMARTER RIDES. BETTER JOURNEYS.
+                </span>
+
+                <h1 class="hero-title">
+                    Your City.<br>
+                    Your Ride.<br>
+                    <span>On Your Time.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Book a bike, auto or car in just a few clicks.
+                    Get where you need to go safely, comfortably
+                    and conveniently.
+                </p>
+
+                <div class="d-flex gap-3 flex-wrap">
+
+                    <a href="{% url 'signup' %}"
+                       class="btn btn-yellow btn-lg rounded-pill px-4">
+                        Book a Ride
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                    <a href="{% url 'about' %}"
+                       class="btn btn-outline-dark btn-lg rounded-pill px-4">
+                        Explore More
+                    </a>
+
+                </div>
+
+                <div class="hero-stats mt-5">
+
+                    <div>
+                        <h3>24/7</h3>
+                        <p>Booking Access</p>
+                    </div>
+
+                    <div>
+                        <h3>3+</h3>
+                        <p>Ride Categories</p>
+                    </div>
+
+                    <div>
+                        <h3>Easy</h3>
+                        <p>Ride Booking</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6 mt-5 mt-lg-0">
+
+                <div class="hero-image-box">
+
+                    <img
+                    src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1000"
+                    class="hero-image"
+                    alt="Motorcycle">
+
+                    <div class="floating-card floating-card-one">
+
+                        <i class="bi bi-lightning-charge-fill"></i>
+
+                        <div>
+                            <strong>Quick Booking</strong>
+                            <small>Book in a few clicks</small>
+                        </div>
+
+                    </div>
+
+                    <div class="floating-card floating-card-two">
+
+                        <i class="bi bi-geo-alt-fill"></i>
+
+                        <div>
+                            <strong>Your Destination</strong>
+                            <small>Your journey starts here</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="section-padding">
+
+    <div class="container">
+
+        <div class="section-heading text-center">
+
+            <span class="section-label">OUR SERVICES</span>
+
+            <h2>Choose Your Perfect Ride</h2>
+
+            <p>Whatever your journey, we've got a ride for you.</p>
+
+        </div>
+
+        <div class="row g-4 mt-4">
+
+            <div class="col-md-4">
+
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="bi bi-bicycle"></i>
+                    </div>
+
+                    <h4>Bike</h4>
+
+                    <p>
+                        Beat the traffic and reach your destination
+                        quickly with a convenient bike ride.
+                    </p>
+
+                    <a href="{% url 'signup' %}">
+                        Book Bike <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+
+                    <h4>Auto</h4>
+
+                    <p>
+                        Enjoy comfortable and convenient
+                        everyday transportation.
+                    </p>
+
+                    <a href="{% url 'signup' %}">
+                        Book Auto <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="service-card">
+
+                    <div class="service-icon">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+
+                    <h4>Car</h4>
+
+                    <p>
+                        Travel comfortably with extra space
+                        for longer journeys.
+                    </p>
+
+                    <a href="{% url 'signup' %}">
+                        Book Car <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="why-section section-padding">
+
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <span class="section-label">WHY RIDE EASE?</span>
+
+                <h2 class="display-5 fw-bold">
+                    Making Every Journey Better.
+                </h2>
+
+                <p class="text-secondary">
+                    We bring customers and drivers together
+                    through a simple, convenient ride-booking
+                    experience.
+                </p>
+
+                <div class="feature-item">
+                    <i class="bi bi-clock-history"></i>
+                    <div>
+                        <h5>Convenient Booking</h5>
+                        <p>Request a ride whenever you need one.</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-currency-rupee"></i>
+                    <div>
+                        <h5>Transparent Pricing</h5>
+                        <p>Know your estimated fare before booking.</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <h5>Verified Drivers</h5>
+                        <p>Driver verification and trip information.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <img
+                src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1000"
+                class="img-fluid rounded-4 shadow"
+                alt="Car journey">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div class="container text-center">
+
+        <h2>Ready to Start Your Journey?</h2>
+
+        <p>Join RideEase and experience a simpler way to travel.</p>
+
+        <a href="{% url 'signup' %}"
+           class="btn btn-dark btn-lg rounded-pill px-5">
+            Get Started
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

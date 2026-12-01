@@ -1,0 +1,284 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Driver Dashboard | RideEase{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-heading mb-4">
+            <div>
+                <span class="section-label">DRIVER PORTAL</span>
+                <h2>Welcome, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <p>Manage your availability and ride requests.</p>
+            </div>
+            <div class="user-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+        </div>
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <i class="bi bi-bell dashboard-icon"></i>
+                    <h3>{{ pending_requests }}</h3>
+                    <p>Incoming Requests</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <i class="bi bi-car-front dashboard-icon"></i>
+                    <h3>{{ active_rides }}</h3>
+                    <p>Active Rides</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <i class="bi bi-check-circle dashboard-icon"></i>
+                    <h3>{{ completed_rides }}</h3>
+                    <p>Completed Rides</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DRIVER AVAILABILITY -->
+
+        <div class="dashboard-card mb-4"
+             id="driver-live-status"
+             data-driver-online="{% if driver.verification_status == 'APPROVED' and driver.is_online %}true{% else %}false{% endif %}">
+
+            <h4>Driver Availability</h4>
+
+            {% if driver.verification_status == 'APPROVED' %}
+
+                <p>
+                    Current status:
+                    {% if driver.is_online %}
+                        <span class="text-success fw-bold">ONLINE</span>
+                    {% else %}
+                        <span class="text-danger fw-bold">OFFLINE</span>
+                    {% endif %}
+                </p>
+
+                {% if driver.is_online %}
+
+                    <p id="live-connection-status" class="text-secondary">
+                        Connecting to live ride requests...
+                    </p>
+
+                    <form method="POST" action="{% url 'set_driver_availability' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="is_online" value="false">
+                        <button class="btn btn-danger" type="submit">Go Offline</button>
+                    </form>
+
+                {% else %}
+
+                    <form method="POST" action="{% url 'set_driver_availability' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="is_online" value="true">
+                        <button class="btn btn-success" type="submit">Go Online</button>
+                    </form>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="text-warning fw-bold">
+                    Your driver account is awaiting admin approval.
+                </p>
+
+                <p>Verification status: {{ driver.get_verification_status_display }}</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- INCOMING RIDE REQUESTS -->
+
+        <div class="dashboard-card mb-4">
+
+            <h4>Incoming Ride Requests</h4>
+            <p class="text-secondary">Accept or reject available requests.</p>
+
+            <div id="incoming-ride-requests">
+
+                {% for ride_request in incoming_requests %}
+
+                    <div class="border rounded p-3 mb-3">
+
+                        <h5>Booking #{{ ride_request.booking.id }}</h5>
+
+                        <p><strong>Customer:</strong> {{ ride_request.booking.customer.username }}</p>
+                        <p><strong>Pickup:</strong> {{ ride_request.booking.pickup_location }}</p>
+                        <p><strong>Destination:</strong> {{ ride_request.booking.destination }}</p>
+                        <p><strong>Vehicle:</strong> {{ ride_request.booking.ride.get_vehicle_type_display }}</p>
+                        <p><strong>Distance:</strong> {{ ride_request.booking.distance_km }} km</p>
+                        <p><strong>Estimated fare:</strong> ₹{{ ride_request.booking.fare }}</p>
+
+                        <div class="d-flex gap-2">
+
+                            <form method="POST" action="{% url 'accept_ride_request' ride_request.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-success" type="submit">Accept Ride</button>
+                            </form>
+
+                            <form method="POST" action="{% url 'reject_ride_request' ride_request.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline-danger" type="submit">Reject</button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="text-secondary mb-0" id="no-requests-message">
+                        No incoming ride requests at the moment.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- ASSIGNED RIDES -->
+
+        <div class="dashboard-card">
+
+            <h4>My Assigned Rides</h4>
+
+            {% for booking in bookings %}
+
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between flex-wrap mb-3">
+
+                        <h5>Booking #{{ booking.id }}</h5>
+
+                        {% if booking.status == 'ACCEPTED' %}
+                            <span class="badge bg-success">Accepted</span>
+                        {% elif booking.status == 'ARRIVING' %}
+                            <span class="badge bg-warning text-dark">Driver Arriving</span>
+                        {% elif booking.status == 'STARTED' %}
+                            <span class="badge bg-primary">Ride Started</span>
+                        {% elif booking.status == 'COMPLETED' %}
+                            <span class="badge bg-secondary">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ booking.get_status_display }}</span>
+                        {% endif %}
+
+                    </div>
+
+                    <p>
+                        <strong>Customer:</strong>
+                        {{ booking.customer.get_full_name|default:booking.customer.username }}
+                    </p>
+
+                    <!-- CUSTOMER PHONE NUMBER -->
+
+                    {% if booking.status == 'ACCEPTED' or booking.status == 'ARRIVING' or booking.status == 'STARTED' %}
+
+                        <div class="bg-light rounded p-3 mb-3">
+
+                            <h6>
+                                <i class="bi bi-person-lines-fill"></i>
+                                Customer Contact Details
+                            </h6>
+
+                            {% for contact_booking_id, contact in booking_contacts.items %}
+
+                                {% if contact_booking_id == booking.id %}
+
+                                    {% if contact.phone %}
+
+                                        <p class="mb-2">
+                                            <strong>Phone:</strong>
+                                            {{ contact.phone }}
+                                        </p>
+
+                                        <a href="tel:{{ contact.phone }}"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-telephone-fill"></i>
+                                            Call Customer
+                                        </a>
+
+                                    {% else %}
+
+                                        <p class="text-danger">
+                                            Customer phone number is not registered.
+                                        </p>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                    <p class="mb-1"><strong>Pickup:</strong> {{ booking.pickup_location }}</p>
+                    <p class="mb-1"><strong>Destination:</strong> {{ booking.destination }}</p>
+                    <p class="mb-1"><strong>Vehicle:</strong> {{ booking.ride.get_vehicle_type_display }}</p>
+                    <p class="mb-1"><strong>Distance:</strong> {{ booking.distance_km }} km</p>
+                    <p><strong>Fare:</strong> ₹{{ booking.fare }}</p>
+
+                    <!-- STATUS UPDATE BUTTONS -->
+
+                    {% if booking.status == 'ACCEPTED' %}
+
+                        <form method="POST" action="{% url 'update_ride_status' booking.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="ARRIVING">
+                            <button class="btn btn-warning" type="submit">Driver Arriving</button>
+                        </form>
+
+                    {% elif booking.status == 'ARRIVING' %}
+
+                        <form method="POST" action="{% url 'update_ride_status' booking.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="STARTED">
+                            <button class="btn btn-primary" type="submit">Start Ride</button>
+                        </form>
+
+                    {% elif booking.status == 'STARTED' %}
+
+                        <form method="POST" action="{% url 'update_ride_status' booking.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="COMPLETED">
+                            <button class="btn btn-success" type="submit">Complete Ride</button>
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p class="text-secondary mb-0">
+                    You haven't accepted any rides yet.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+<script src="{% static 'js/driver-live.js' %}"></script>
+
+{% endblock %}

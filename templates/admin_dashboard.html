@@ -1,0 +1,175 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | RideEase{% endblock %}
+
+{% block content %}
+
+<style>
+    .admin-option {
+        color: #212529;
+        text-decoration: none;
+        display: block;
+        transition: color 0.2s ease;
+    }
+
+    .admin-option h5 {
+        color: inherit;
+    }
+
+    .admin-option:hover {
+        color: #b88600;
+    }
+
+    .admin-option p {
+        color: #6c757d;
+    }
+</style>
+
+<section class="dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-heading">
+            <div>
+                <span class="section-label">ADMINISTRATION</span>
+                <h2>Admin Dashboard</h2>
+                <p>Monitor and manage the RideEase platform.</p>
+            </div>
+
+            <div class="user-avatar">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-3">
+
+            <div class="col-md-3 col-6">
+                <div class="dashboard-card">
+                    <i class="bi bi-people dashboard-icon"></i>
+                    <p>Total Customers</p>
+                    <h3>{{ total_customers|default:0 }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="dashboard-card">
+                    <i class="bi bi-person-badge dashboard-icon"></i>
+                    <p>Total Drivers</p>
+                    <h3>{{ total_drivers|default:0 }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="dashboard-card">
+                    <i class="bi bi-car-front dashboard-icon"></i>
+                    <p>Total Bookings</p>
+                    <h3>{{ total_bookings|default:0 }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="dashboard-card">
+                    <i class="bi bi-currency-rupee dashboard-icon"></i>
+                    <p>Total Revenue</p>
+                    <h3>₹{{ total_revenue|default:0|floatformat:2 }}</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-card mt-4">
+            <h3>Platform Management</h3>
+
+            <div class="row g-3 mt-2">
+
+                <div class="col-md-4">
+                    <a href="{% url 'manage_users' %}" class="admin-option">
+                        <i class="bi bi-people"></i>
+                        <h5>Manage Users</h5>
+                        <p>View and manage registered customers.</p>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="{% url 'manage_drivers' %}" class="admin-option">
+                        <i class="bi bi-person-check"></i>
+                        <h5>Manage Drivers</h5>
+                        <p>Review and verify driver applications. Pending: {{ pending_drivers }}</p>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="{% url 'manage_rides' %}" class="admin-option">
+                        <i class="bi bi-car-front"></i>
+                        <h5>Manage Rides</h5>
+                        <p>Monitor all platform bookings.</p>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="{% url 'fare_management' %}" class="admin-option">
+                        <i class="bi bi-cash-stack"></i>
+                        <h5>Fare Management</h5>
+                        <p>Manage vehicle pricing and rates.</p>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="{% url 'manage_messages' %}" class="admin-option">
+                        <i class="bi bi-envelope"></i>
+                        <h5>Contact Messages</h5>
+                        <p>Manage customer support enquiries.</p>
+                    </a>
+                </div>
+
+                <div class="col-md-4">
+                    <a href="{% url 'manage_blog' %}" class="admin-option">
+                        <i class="bi bi-journal-text"></i>
+                        <h5>Blog Management</h5>
+                        <p>Create and manage blog posts.</p>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-card mt-4">
+            <h3>Recent Bookings</h3>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Fare</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>#{{ booking.id }}</td>
+                            <td>{{ booking.customer.username }}</td>
+                            <td>{{ booking.ride.get_vehicle_type_display }}</td>
+                            <td>₹{{ booking.fare|floatformat:2 }}</td>
+                            <td>{{ booking.get_status_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">No bookings yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

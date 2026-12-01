@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | RideEase{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div class="container text-center">
+
+        <span class="section-label">GET IN TOUCH</span>
+
+        <h1>We're Here to Help.</h1>
+
+        <p>Have a question? Send us a message.</p>
+
+    </div>
+
+</section>
+
+
+<section class="section-padding">
+
+    <div class="container">
+
+        <div class="row g-5">
+
+            <div class="col-lg-5">
+
+                <h2>Contact Information</h2>
+
+                <p class="text-secondary">
+                    Reach out to our support team for assistance.
+                </p>
+
+                <div class="feature-item">
+                    <i class="bi bi-envelope"></i>
+                    <div>
+                        <h5>Email</h5>
+                        <p>support@rideease.com</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-telephone"></i>
+                    <div>
+                        <h5>Phone</h5>
+                        <p>+91 9876543210</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <div>
+                        <h5>Location</h5>
+                        <p>India</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <div class="form-card">
+
+                    <h3>Send Us a Message</h3>
+
+                    <form method="POST" action="{% url 'contact' %}">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name"
+                                   class="form-control"
+                                   placeholder="Enter your name"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email"
+                                   class="form-control"
+                                   placeholder="Enter your email"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            <input type="text" name="subject"
+                                   class="form-control"
+                                   placeholder="Enter subject"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea name="message"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Write your message"
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-yellow w-100">
+                            Send Message
+                            <i class="bi bi-send"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
