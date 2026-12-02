@@ -90,7 +90,6 @@ def driver_dashboard(request):
         'customer', 'ride'
     ).order_by('-booking_date')
 
-    # Get customer phone numbers directly from UserProfile.
     booking_contacts = {}
 
     for booking in bookings:
@@ -313,12 +312,15 @@ def create_blog_post(request):
             messages.error(request, 'Title and content are required.')
             return redirect('create_blog_post')
 
-        base_slug = slugify(title)
+        base_slug = slugify(title) or 'blog-post'
+        base_slug = base_slug[:200]
+
         slug = base_slug
         counter = 1
 
         while BlogPost.objects.filter(slug=slug).exists():
-            slug = f'{base_slug}-{counter}'
+            suffix = f'-{counter}'
+            slug = f'{base_slug[:200 - len(suffix)]}{suffix}'
             counter += 1
 
         BlogPost.objects.create(
@@ -333,7 +335,9 @@ def create_blog_post(request):
         messages.success(request, 'Blog post created.')
         return redirect('manage_blog')
 
-    return render(request, 'admin_management.html', {'section': 'blog_create'})
+    return render(request, 'admin_management.html', {
+        'section': 'blog_create'
+    })
 
 
 @login_required
@@ -357,12 +361,17 @@ def edit_blog_post(request, post_id):
         if image:
             post.image = image
 
-        base_slug = slugify(title)
+        base_slug = slugify(title) or 'blog-post'
+        base_slug = base_slug[:200]
+
         slug = base_slug
         counter = 1
 
-        while BlogPost.objects.filter(slug=slug).exclude(id=post.id).exists():
-            slug = f'{base_slug}-{counter}'
+        while BlogPost.objects.filter(
+            slug=slug
+        ).exclude(id=post.id).exists():
+            suffix = f'-{counter}'
+            slug = f'{base_slug[:200 - len(suffix)]}{suffix}'
             counter += 1
 
         post.slug = slug
